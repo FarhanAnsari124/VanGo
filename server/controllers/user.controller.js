@@ -21,3 +21,32 @@ export const getMe = async (req, res) => {
 		});
 	}
 };
+export const updateUser = async (req, res) => {
+    try {
+        const userId = req.userId;
+        if(!userId){
+            return res.status(401).json({
+                success:false,
+                message:"User not found"
+            })
+        }
+        const {name,email,phone} = req.body
+        const user = await User.findByIdAndUpdate(userId,{
+            name,email,phone
+        },{
+            new:true,
+            runValidators: true
+        })
+        return res.status(200).json({
+            success:true,
+            message:"User updated successfully",
+            data:user
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            success:false,
+            message:error.message
+        })
+    }
+};

@@ -18,7 +18,7 @@ const locationPointSchema = new mongoose.Schema({
   }
 })
 const vanSchema = new mongoose.Schema({
-  owner:{
+  driver:{
     type:mongoose.Schema.Types.ObjectId,
     ref:"User"
   },
