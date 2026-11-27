@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema({
     type:String,
     enum:['User','Driver','Admin']
   },
-  drop_location:{
+  location:{
     type:{
       type:String,
       enum:['Point'],
@@ -36,6 +36,6 @@ const userSchema = new mongoose.Schema({
   timestamps:true
 })
 
-userSchema.index({ drop_location: '2dsphere' });
+userSchema.index({ location: '2dsphere' });
 
 export const User = mongoose.model('User', userSchema);

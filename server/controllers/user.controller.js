@@ -55,7 +55,7 @@ export const updateUser = async (req, res) => {
 		});
 	}
 };
-export const updateDropLocation = async (req, res) => {
+export const updateUserLocation = async (req, res) => {
 	try {
 		const userId = req.userId;
 		const { latitude, longitude } = req.body;
@@ -72,7 +72,7 @@ export const updateDropLocation = async (req, res) => {
 				message: "User not found",
 			});
 		}
-		user.drop_location = {
+		user.location = {
 			type: "Point",
 			coordinates: [longitude, latitude],
 		};

@@ -71,7 +71,7 @@ export const addLocationPoint = async (req, res) => {
 				coordinates: [longitude, latitude],
 			},
 		};
-		van.route.push(newLocationPoint);
+		van.locationPoints.push(newLocationPoint);
 		await van.save();
 		return res.status(201).json({
 			success: true,
@@ -124,6 +124,72 @@ export const updateStartLocation = async (req, res) => {
 			success: true,
 			message: "Start Location Updated successfully",
 			data: van,
+		});
+	} catch (error) {
+		return res.status(500).json({
+			success: false,
+			message: error.message,
+		});
+	}
+};
+
+export const findNearByVans = async (req, res) => {
+	try {
+		const userId = req.userId;
+		if (!userId) {
+			return res.status(401).json({
+				success: false,
+				message: "UserId not found",
+			});
+		}
+		const user = await User.findById(userId);
+		if (!user) {
+			return res.status(404).json({
+				success: false,
+				message: "User not found",
+			});
+		}
+		const [longitude, latitude] = user.location?.coordinates || [];
+		const vans = await Van.aggregate([
+			{
+				$geoNear: {
+					near: {
+						type: "Point",
+						coordinates: [longitude, latitude],
+					},
+					key: "locationPoints.location",
+					distanceField: "distance",
+					maxDistance: 2000,
+					spherical: true,
+				},
+			},
+			{
+				$lookup: {
+					from: "users",
+					localField: "driver",
+					foreignField: "_id",
+					as: "owner",
+				},
+			},
+			{
+				$unwind: "$owner",
+			},
+			{
+				$project: {
+					registrationNumber: 1,
+					locationPoints: 1,
+					distance: 1,
+					owner: {
+						name: "$owner.name",
+						phone: "$owner.phone",
+					},
+				},
+			},
+		]);
+		res.status(200).json({
+			success: true,
+			message: "Vans fetched successfully",
+			data: vans,
 		});
 	} catch (error) {
 		return res.status(500).json({
